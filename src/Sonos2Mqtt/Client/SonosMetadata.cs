@@ -12,9 +12,10 @@ public record SonosTrack(string? Title, string? Artist, string? Album, string? A
 /// speaker needs, and reads track details back out of the metadata a speaker reports.
 /// </summary>
 /// <remarks>
-/// The guessing is a port of node-sonos-ts's MetadataHelper, which sonos2mqtt used, and produces the same output
-/// byte for byte (see the tests). Anything it does not recognise is passed through with empty metadata, which is
-/// what plain http(s) URLs need anyway.
+/// The guessing is a port of node-sonos-ts's MetadataHelper, which sonos2mqtt used, and produces the same metadata
+/// byte for byte (see the tests). The track URI keeps its %3a escapes, which is what goes on the wire: node-sonos-ts
+/// unescaped it in the helper but its SOAP layer escaped it again before sending. Anything it does not recognise is
+/// passed through with empty metadata, which is what plain http(s) URLs need anyway.
 /// </remarks>
 public static class SonosMetadata
 {
@@ -35,7 +36,11 @@ public static class SonosMetadata
             return (trackUri, "");
         }
 
-        return (WebUtility.HtmlDecode(Uri.UnescapeDataString(track.TrackUri)), ToDidl(track));
+        // Keep the %3a escapes in the Spotify part of the URI: it is sent to the speaker as is, and a speaker
+        // answers UPnP error 800 to AddURIToQueue / SetAVTransportURI when it gets
+        // "1006206cspotify:playlist:..." instead of "1006206cspotify%3aplaylist%3a...". Sonos favourites store
+        // the escaped form too. Only the &amp; in the track URI is decoded, since the SOAP layer escapes it again.
+        return (WebUtility.HtmlDecode(track.TrackUri), ToDidl(track));
     }
 
     private static GuessedTrack? GuessTrack(string trackUri, string spotifyRegion)

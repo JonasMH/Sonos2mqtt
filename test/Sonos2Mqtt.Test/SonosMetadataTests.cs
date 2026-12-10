@@ -3,8 +3,9 @@ using Sonos2Mqtt.Client;
 namespace Sonos2Mqtt.Test;
 
 /// <summary>
-/// Expected values are what sonos2mqtt 3.2.0's MetadataHelper.GuessMetaDataAndTrackUri produced for the same
-/// input, taken from the svrooij/sonos2mqtt:3.2.0 image.
+/// Expected metadata is what sonos2mqtt 3.2.0's MetadataHelper.GuessMetaDataAndTrackUri produced for the same
+/// input, taken from the svrooij/sonos2mqtt:3.2.0 image. Expected URIs keep the %3a escapes, as sent on the wire
+/// and as Sonos stores them in favourites; unescaped, the speaker rejects them with UPnP error 800.
 /// </summary>
 public class SonosMetadataTests
 {
@@ -16,7 +17,7 @@ public class SonosMetadataTests
     {
         var (uri, metadata) = SonosMetadata.Guess("spotify:playlist:37i9dQZF1DX5622XLsm5RS", "2311");
 
-        Assert.Equal("x-rincon-cpcontainer:1006206cspotify:playlist:37i9dQZF1DX5622XLsm5RS?sid=9&flags=8300&sn=7", uri);
+        Assert.Equal("x-rincon-cpcontainer:1006206cspotify%3aplaylist%3a37i9dQZF1DX5622XLsm5RS?sid=9&flags=8300&sn=7", uri);
         Assert.Equal(
             DidlOpen
             + "<item id=\"1006206cspotify%3aplaylist%3a37i9dQZF1DX5622XLsm5RS\" restricted=\"true\" parentID=\"10fe2664playlists\">"
@@ -30,7 +31,7 @@ public class SonosMetadataTests
     {
         var (uri, metadata) = SonosMetadata.Guess("spotify:album:4uLU6hMCjMI75M1A2tKUQC", "2311");
 
-        Assert.Equal("x-rincon-cpcontainer:1004206cspotify:album:4uLU6hMCjMI75M1A2tKUQC?sid=9&flags=8300&sn=7", uri);
+        Assert.Equal("x-rincon-cpcontainer:1004206cspotify%3aalbum%3a4uLU6hMCjMI75M1A2tKUQC?sid=9&flags=8300&sn=7", uri);
         Assert.Equal(
             DidlOpen
             + "<item id=\"0004206cspotify%3aalbum%3a4uLU6hMCjMI75M1A2tKUQC\" restricted=\"true\">"
@@ -44,7 +45,7 @@ public class SonosMetadataTests
     {
         var (uri, metadata) = SonosMetadata.Guess("spotify:track:2TpxZ7JUBn3uw46aR7qd6V", "2311");
 
-        Assert.Equal("x-sonos-spotify:spotify:track:2TpxZ7JUBn3uw46aR7qd6V?sid=9&flags=8224&sn=7", uri);
+        Assert.Equal("x-sonos-spotify:spotify%3atrack%3a2TpxZ7JUBn3uw46aR7qd6V?sid=9&flags=8224&sn=7", uri);
         Assert.Equal(
             DidlOpen
             + "<item id=\"00032020spotify%3atrack%3a2TpxZ7JUBn3uw46aR7qd6V\" restricted=\"true\">"
